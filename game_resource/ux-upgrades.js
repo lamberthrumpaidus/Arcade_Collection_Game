@@ -114,8 +114,8 @@
   updateRecent();
   search.addEventListener("input",applyFilter);
   favoritesOnly.addEventListener("change",applyFilter);
-  document.getElementById("arcade-random").onclick=()=>play(gameList[Math.floor(Math.random()*gameList.length)].id);
-  document.getElementById("arcade-last").onclick=()=>history.length?play(history[0]):status("Belum ada permainan terakhir.");
+  document.getElementById("arcade-random").onclick=()=>{if(gameList.length)play(gameList[Math.floor(Math.random()*gameList.length)].id);};
+  document.getElementById("arcade-last").onclick=()=>{const id=history.find(id=>gameList.some(g=>g.id===id));if(id)play(id);else status("Belum ada permainan terakhir.");};
   document.getElementById("arcade-fullscreen").onclick=async()=>{
     try {if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
     catch{status("Mode layar penuh tidak tersedia.");}
@@ -126,9 +126,9 @@
     catch{status("Salin link membutuhkan HTTPS.");}
   };
   const sound=document.getElementById("arcade-motion");
-  let reduced=localStorage.getItem(key+"-reduce")==="1";
+  let reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;try{const saved=localStorage.getItem(key+"-reduce");if(saved!==null)reduced=saved==="1";}catch{}
   function setReduced(){document.documentElement.dataset.arcadeMotion=reduced?"reduce":"full";sound.setAttribute("aria-pressed",String(reduced));sound.textContent=reduced?"Animasi minimal ✓":"Animasi normal";}
-  sound.onclick=()=>{reduced=!reduced;localStorage.setItem(key+"-reduce",reduced?"1":"0");setReduced();};
+  sound.onclick=()=>{reduced=!reduced;try{localStorage.setItem(key+"-reduce",reduced?"1":"0");}catch{}setReduced();};
   setReduced();
   document.addEventListener("keydown",e=>{
     const tag=document.activeElement?.tagName;
